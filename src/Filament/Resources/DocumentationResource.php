@@ -2,16 +2,15 @@
 
 namespace Guava\FilamentKnowledgeBase\Filament\Resources;
 
-use Filament\Panel;
 use Filament\Resources\Resource;
 use Guava\FilamentKnowledgeBase\Facades\KnowledgeBase;
 use Guava\FilamentKnowledgeBase\Filament\Pages\ViewDocumentation;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class DocumentationResource extends Resource
 {
+    
     public static function getModel(): string
     {
         return KnowledgeBase::model();
@@ -19,21 +18,10 @@ class DocumentationResource extends Resource
 
     public static function getGloballySearchableAttributes(): array
     {
-        return [
-            'title',
-            'data',
-        ];
+        return ['title', 'content'];
     }
 
-    //    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
-    //    {
-    // //        $query->orWhereRaw("
-    // //           json_extract(data, '$.content') LIKE '%$search%';
-    // //        ");
-    //        $query->orWhereLike('data', "%$search%");
-    //    }
-
-    protected static string | null | \BackedEnum $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function getPages(): array
     {
@@ -44,7 +32,7 @@ class DocumentationResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
-    public static function getRoutePrefix(Panel $panel): string
+    public static function getRoutePrefix(): string
     {
         return '';
     }
@@ -56,17 +44,17 @@ class DocumentationResource extends Resource
 
     public static function getGlobalSearchResultTitle(Model $record): string | Htmlable
     {
-        return $record->title;
-        //        return str($record->slug)
-        //            ->replace('/', ' -> ');
+        return str($record->slug)
+            ->replace('/', ' -> ')
+        ;
     }
 
-    public static function resolveRecordRouteBinding(int | string $key, ?\Closure $modifyQuery = null): ?Model
+    public static function resolveRecordRouteBinding(int | string $key): ?Model
     {
         // TODO: First try to load it from a standalone (App/Docs) class
         $record = parent::resolveRecordRouteBinding($key);
 
-        if (! $record?->isActive()) {
+        if (! $record?->isRegistered()) {
             return null;
         }
 

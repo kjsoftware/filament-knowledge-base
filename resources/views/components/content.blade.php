@@ -1,33 +1,17 @@
-@use(Guava\FilamentKnowledgeBase\Facades\KnowledgeBase)
-
-@push('styles')
-    <style>
-        html.dark .phiki,
-        html.dark .phiki span {
-            color: var(--phiki-dark-color) !important;
-            background-color: var(--phiki-dark-background-color) !important;
-            font-style: var(--phiki-dark-font-style) !important;
-            font-weight: var(--phiki-dark-font-weight) !important;
-            text-decoration: var(--phiki-dark-text-decoration) !important;
-        }
-        pre.phiki code span.line span.line-number {
-            /*content: attr(data-line);*/
-            display: inline-block;
-            width: 1.7rem;
-            margin-right: 1rem;
-            color: #666;
-            text-align: right;
-        }
-    </style>
-@endpush
-
 <article
     {{ $attributes->class([
-        'gu-kb-article prose dark:prose-invert',
+        'gu-kb-article',
+        'prose dark:prose-invert max-w-none',
+        'prose-headings:font-semibold prose-headings:text-gray-900 dark:prose-headings:text-white',
+        'prose-p:text-gray-600 dark:prose-p:text-gray-400',
+        'prose-a:text-primary-600 dark:prose-a:text-primary-400',
+        'prose-code:text-gray-900 dark:prose-code:text-gray-100',
+        'prose-pre:bg-gray-950 dark:prose-pre:bg-gray-900',
+        '[&_ul]:list-[revert] [&_ol]:list-[revert] [&_ul]:ml-4 [&_ol]:ml-4',
     ]) }}
     x-ignore
-    x-load
-    x-load-src="{{ \Filament\Support\Facades\FilamentAsset::getAlpineComponentSrc('anchors-component', 'guava/filament-knowledge-base') }}"
+    ax-load
+    ax-load-src="{{ \Filament\Support\Facades\FilamentAsset::getAlpineComponentSrc('anchors-component', 'guava/filament-knowledge-base') }}"
     x-data="anchorsComponent()"
 >
     {{ $slot }}

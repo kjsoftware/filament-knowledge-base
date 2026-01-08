@@ -6,6 +6,13 @@ trait CanDisableSyntaxHighlighting
 {
     protected bool $disableSyntaxHighlighting = false;
 
+    public function syntaxHighlighting(bool $condition = true): static
+    {
+        $this->disableSyntaxHighlighting = ! $condition;
+
+        return $this;
+    }
+
     public function disableSyntaxHighlighting(bool $condition = true): static
     {
         $this->disableSyntaxHighlighting = $condition;

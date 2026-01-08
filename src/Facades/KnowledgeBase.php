@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Facade;
  */
 class KnowledgeBase extends Facade
 {
-    protected static function getFacadeAccessor(): string
+    protected static function getFacadeAccessor()
     {
         return \Guava\FilamentKnowledgeBase\KnowledgeBase::class;
     }

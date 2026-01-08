@@ -2,7 +2,7 @@
 
 namespace Guava\FilamentKnowledgeBase\Enums;
 
-use Filament\Pages\Enums\SubNavigationPosition;
+use Filament\Pages\SubNavigationPosition;
 
 enum TableOfContentsPosition
 {

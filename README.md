@@ -50,24 +50,19 @@ You can install the package via composer:
 composer require guava/filament-knowledge-base
 ```
 
-Next, install `tailwind/typography` if you don't have it already, since we use `prose` to style the markdown output:
-```bash
-npm install -D @tailwindcss/typography
-```
-
 Make sure to publish the package assets using:
 
 ```bash
 php artisan filament:assets
 ```
 
-**Optionally** you can publish the translations with:
+and translations with:
 
 ```bash
 php artisan vendor:publish --tag="filament-knowledge-base-translations"
 ```
 
-**Optionally** you can also publish the config file with:
+You can publish the config file with:
 
 ```bash
 php artisan vendor:publish --tag="filament-knowledge-base-config"
@@ -77,173 +72,28 @@ This is the contents of the published config file:
 
 ```php
 return [
-    'flatfile-model' => \Guava\FilamentKnowledgeBase\Models\FlatfileNode::class,
+    'panel' => [
+        'id' => env('FILAMENT_KB_ID', 'knowledge-base'),
+        'path' => env('FILAMENT_KB_PATH', 'kb'),
+    ],
 
+    'docs-path' => env('FILAMENT_KB_DOCS_PATH', 'docs'),
+
+    'model' => \Guava\FilamentKnowledgeBase\Models\FlatfileDocumentation::class,
+    
     'cache' => [
         'prefix' => env('FILAMENT_KB_CACHE_PREFIX', 'filament_kb_'),
         'ttl' => env('FILAMENT_KB_CACHE_TTL', 86400),
     ],
-
-    'icons' => [
-        NodeType::Documentation->value => 'heroicon-o-document',
-        NodeType::Link->value => 'heroicon-o-link',
-        NodeType::Group->value => null,
-    ],
 ];
 ```
 
-## Prerequisites
- - PHP 8.1+
- - Laravel 10+
- - Filament 3.2+
-
 ## Introduction
 
-This package allows you to add many markdown powered knowledge bases to your filament application.
+### Knowledge Base Panel
 
-For this purpose, our package comes with two filament plugins, one for your knowledge base panels and one for your regular panels, which helps to glue them together.
-
-You can turn any of your filament panels into a knowledge base by registering the `KnowledgeBasePlugin` in your panel's plugins config.
-
-Currently, it is **required that you use a separate panel** for your knowledge base(s), as they will override your panel navigation.
-
-To learn more about each plugin, please refer to their own documentation pages further below.
-
-## Setup
-If you don't have a separate panel yet for your knowledge base, please create one using the built in filament command:
-```bash
-php artisan filament:panel
-```
-
-For example, you might create a panel named `knowledge-base`.
-
-Next, add the `KnowledgeBasePlugin` plugin to your **knowledge base panel** service provider:
-
-```php
-use Guava\FilamentKnowledgeBase\Plugins\KnowledgeBasePlugin;
-
-$panel->plugin(KnowledgeBasePlugin::make());
-```
-
-Similarly, add the `KnowledgeBaseCompanionPlugin` plugin to your **regular panel** service provider:
-```php
-use Guava\FilamentKnowledgeBase\Plugins\KnowledgeBaseCompanionPlugin;
-
-$panel->plugin(KnowledgeBaseCompanionPlugin::make()
-    ->knowledgeBasePanelId('knowledge-base') // Put your knowledge base panel ID here
-);
-```
-
-> [!NOTE]
-> A custom filament theme is **required** for the plugin to work!
->
-> If you don't have one, please refer to the filament documentation on how to create a custom theme.
-
-And lastly, add the following to your custom filament theme to correctly build the CSS and use the required tailwind plugins:
-```css
-@plugin "@tailwindcss/typography";
-@source '../../../../vendor/guava/filament-knowledge-base/src/**/*';
-@source '../../../../vendor/guava/filament-knowledge-base/resources/views/**/*';
-```
-
-> [!IMPORTANT]
-> It is **important** that both your filament knowledge base panel and your regular panel(s) use a custom theme with these source paths. It's up to you if you want to use the same theme for all panels or different themes for each.
-
-## Knowledge Base content
-By default, all your documentation files should live in the `docs/<panel-id>` directory in the root of your project. You can change this in your knowledge base plugin configuration.
-
-The directory structure needs to strictly adhere to the following structure:
-- `/docs`
-    - `/<panel-id>`
-        - `/<locale>`
-            - `/<markdown-files-here, max 3 levels>`
-
-For example:
-- `/docs`
-    - `/knowledge-base`
-        - `/en`
-            - `intro.md`
-            - `/users`
-                - `/intro.md`
-                - `/roles.md`
-                - `/roles`
-                    - `user.md`
-                    - `admin.md`
-        - `/de`
-            - `intro.md`
-            - `/users`
-                - `/intro.md`
-                - `/roles.md`
-                - `/roles`
-                    - `user.md`
-                    - `admin.md`
-
-The directory structure is fairly limited due to the navigation system of filament and thus is very error prone, although we try to throw meaningful exceptions anytime the structure is wrong.
-
-If you are unsure, make sure these rules are always met:
-1. You are nested MAXIMALLY 3 levels deep (as in the example above)
-2. In the top level directory (the language directory), you can have any markdown files and directories.
-3. In the second level directory, you must have an explicit `<dir>.md` file for each directory. This is because filament does not support deeply nested groups and thus it needs to be a `Parent Item`. In the example above, you can see that for the `roles` directory there also exists a `roles.md` documentation item which acts as the `Parent Item`.
-
-### Creating documentation pages
-To create documentation pages, simply run the `docs:make` command and follow the instructions:
-```bash
-php artisan docs:make
-```
-
-This will create a basic empty documentation file. To edit it, simply open it in your favorite editor.
-
-An example of a documentation page:
-```md
----
-title: Introduction
----
-# Introduction
-This is my first documentation page
-```
-
-If you visit your regular filament panel, you should now see a button at the bottom of your sidebar that will lead you to your knowledge base panel with your first documentation page!
-
-To learn more about the customization possibilities, please refer to the pages of each individual plugin:
-
-
-
-### Knowledge base panel
-
-A knowledge base panel is any panel that has the `KnowledgeBasePlugin` registered.
-
-This is where you will find all your documentation files that you added to this knowledge base.
-
-For detailed information about the knowledge base panel and how to customize it, check out its own [documentation here](https://github.com/GuavaCZ/filament-knowledge-base/blob/main/docs/v2/knowledge-base-plugin.md).
-
-### Knowledge Base Companion
-
-The knowledge base companion is a plugin that should be registered in any of your **regular filament panels** that you want to deeply integrate with a knowledge base.
-
-This will allow you to link your resources and pages with specific documentation pages, so your users can easily find the information they are looking for.
-
-For example, the companion plugin renders a documentation button at the bottom of the sidebar which links to your knowledge base panel. 
-
-It also allows you to render a help menu in the top navigation for each resource or page that should be linked with a specific documentation page. For example, you might want to show a help button in your `ProductResource` and link it to your `Product` documentation page.
-
-For detailed information about the knowledge base companion plugin and how to customize it, check out its own [documentation here](URL_HERE).
-
-Add the companion plugin to your regular panel(s):
-```php
-use Guava\FilamentKnowledgeBase\Plugins\KnowledgeBaseCompanionPlugin;
-
-public function panel(Panel $panel): Panel
-{
-    return $panel
-        ->id('admin')
-        ->path('admin')
-        // ...
-        ->plugins([
-            KnowledgeBaseCompanionPlugin::make()
-            ->knowledgeBasePanelId('knowledge-base'),
-        ]);
-}
-```
+We register a separate panel for your entire Knowledge Base. This way you have a single place where you can in detail
+document your functionalities.
 
 ### Modal Previews
 
@@ -270,76 +120,80 @@ In the future, we plan to also ship a Database Driver so you can store your docu
 
 ## Usage
 
-### Create a panel
-You can turn any filament panel into a knowledge base by registering the `KnowledgeBasePlugin` in your panel's plugins config.
-
-Currently, it is **required that you use a separate panel for your knowledge base(s)**, as they will override your panel navigation.
-
-To create one, follow the [filament documentation](https://filamentphp.com/docs/3.x/panels/configuration#creating-a-new-panel) on how to create one:
-```shell
-php artisan make:filament-panel knowledge-base
-```
-
-This will create a new panel provider in `app/Providers/Filament/KnowledgeBasePanelProvider.php`.
-
-#### Make sure you have a custom filament theme
-
-Check [here](https://filamentphp.com/docs/3.x/panels/themes#creating-a-custom-theme) how to create one.
-
-You can create one specifically for the knowledge base panel, or you can reuse a custom theme from your other panel(s).
-
-In your custom filament theme, make sure to include the plugin's php and blade files, so the CSS is correctly built:
-
-```css
-@plugin "@tailwindcss/typography";
-@source '../../../../vendor/guava/filament-knowledge-base/src/**/*';
-@source '../../../../vendor/guava/filament-knowledge-base/resources/views/**/*';
-```
-
 ### Register plugin
 
-Finally, turn your panel into a knowledge base panel by registering the knowledge base plugin:
+To begin, register the `KnowledgeBasePlugin` in all your Filament Panels from which you want to access your Knowledge
+Base / Documentation.
 
 ```php
-use Guava\FilamentKnowledgeBase\Plugins\KnowledgeBasePlugin;
-
+use Filament\Panel;
+use Guava\FilamentKnowledgeBase\KnowledgeBasePlugin;
+ 
 public function panel(Panel $panel): Panel
 {
     return $panel
-        ->id('knowledge-base')
-        ->path('kb')
-        // ...
         ->plugins([
+            // ...
             KnowledgeBasePlugin::make(),
-        ]);
+        ])
 }
 ```
 
-And that's it! Now you can access the knowledge base under `/kb` or whatever you configured in the `path` option of the panel.
+### Make sure you have a custom filament theme
+
+Check [here](https://filamentphp.com/docs/3.x/panels/themes#creating-a-custom-theme) how to create one.
+
+You can create one specifically for the knowledge base panel or if you want to have the same design as your main panel(
+s), you can simply reuse the vite theme from your panel.
+
+Then in the register method of your `AppServiceProvider`, configure the vite theme of the knowledge base panel using:
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->viteTheme('resources/css/filament/admin/theme.css') // your filament vite theme path here 
+);
+```
+
+### Build CSS
+
+In every filament theme, make sure to include the plugin's php and blade files in the `tailwind.config.js`, so the CSS
+is correctly built:
+
+```js
+{
+    content: [
+        //...
+
+        './vendor/guava/filament-knowledge-base/src/**/*.php',
+        './vendor/guava/filament-knowledge-base/resources/**/*.blade.php',
+    ]
+}
+```
 
 ### Create documentation
 
-Right now your knowledge base panel should be quite empty.
-
-To create your first documentation, run the `docs:make` command, such as:
+To create your first documentation, simply run the `docs:make`, such as:
 
 ```bash
-php artisan docs:make
+php artisan docs:make prologue.getting-started
 ```
 
-This will create a file in `/docs/<kb-panel-id>/en/prologue/getting-started.md`.
+This will create a file in `/docs/en/prologue/getting-started.md`.
 
 If you want to create the file for a specific locale, you can do so using the `--locale` option (can be repeated for
 multiple locales):
 
 ```bash
-php artisan docs:make knowledge-base prologue.getting-started --locale=de --locale=en
+php artisan docs:make prologue.getting-started --locale=de --locale=en
 ```
 
 This would create the file for both the `de` and `en` locale.
 
 If you **don't** pass any locale, it will automatically create the documentation file for every locale
-in `/docs/<kb-panel-id>/{locale}`.
+in `/docs/{locale}`.
 
 ### Markdown
 
@@ -362,7 +216,35 @@ icon: heroicon-o-book-open
 #### Front Matter Options
 Below is a list of currently available options in the front matter.
 
+#### Title
+Allows you to modify the title of the documentation page.
+```md
+---
+title: My new title
+---
+```
 
+#### Icon
+Allows you to modify the icon of the documentation page.
+
+You can use any name supported by Blade UI icons, that you have installed.
+
+```md
+---
+icon: heroicon-o-user
+---
+```
+
+#### Order
+Allows you to modify the order of the documentation page within it's parent / group.
+
+A lower number will be displayed first.
+
+```md
+---
+order: 1
+---
+```
 
 #### Group
 Allows you to define the group (and it's title) of the documentation page.
@@ -384,13 +266,25 @@ parent: my-parent
 
 So for a file in `docs/en/prologue/getting-started/intro.md`, the parent would be `getting-started`.
 
+#### Content
 
+Anything after the front matter is your content, written in markdown:
+
+```md
+---
+// Front matter ... 
+---
+
+# Introduction
+
+Lorem ipsum dolor ....
+```
 
 And that's it! You've created a simple knowledge base inside Filament.
 
 ### Accessing the knowledge base
 
-In every panel you registered the Knowledge Base plugin, we automatically inject a documentation button at the very
+In every panel you registered the Knowlege Base plugin, we automatically inject a documentation button at the very
 bottom of the sidebar.
 
 ![Documentation button example](https://github.com/GuavaCZ/filament-knowledge-base/raw/main/docs/images/screenshot_documentation_button.png)
@@ -607,6 +501,60 @@ use \Filament\View\PanelsRenderHook;
 $plugin->helpMenuRenderHook(PanelsRenderHook::TOPBAR_START);
 ```
 
+### Table of contents
+
+By default, in each documentation article there is a table of contents sidebar on the right.
+
+#### Disabling table of contents
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->disableTableOfContents()
+);
+```
+
+#### Changing the position of the table of contents
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+use Guava\FilamentKnowledgeBase\Enums\TableOfContentsPosition;
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->tableOfContentsPosition(TableOfContentsPosition::Start)
+);
+```
+
+### Anchors
+
+#### Customizing the anchor symbol
+
+By default we use the `#` symbol. You can customize the symbol using:
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->anchorSymbol('¶')
+);
+```
+
+#### Disabling anchors
+
+We render an anchor prefix (#) in front of every heading. To disable it, you can do:
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->disableAnchors()
+);
+```
+
 ### Enable modal previews
 
 If you want to open documentations in modal previews instead of immediately redirecting to the full pages, you can
@@ -628,6 +576,20 @@ $plugin->slideOverPreviews();
 
 ![Modal Slideover Example](/docs/images/screenshot_modal_slideovers.jpeg)
 
+### Breadcrubs
+
+#### Disable breadcrumbs
+
+By default on each documentation page, there is a breadcrumb at the top. You can disable it if you wish:
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->disableBreadcrumbs()
+);
+```
 
 #### Enable breadcrumbs in modal preview titles
 
@@ -651,6 +613,20 @@ To change this, you can customize your plugin:
 $plugin->openDocumentationInNewTab()
 ```
 
+### Guest Access
+
+By default, the panel is only accessible to authenticated users.
+
+If you want the knowledge base to be publicly accessible, simply configure it like so:
+
+```php
+use Guava\FilamentKnowledgeBase\Filament\Panels\KnowledgeBasePanel;
+
+KnowledgeBasePanel::configureUsing(
+    fn(KnowledgeBasePanel $panel) => $panel
+        ->guestAccess()
+);
+```
 
 ## Markdown
 

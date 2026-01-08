@@ -2,6 +2,7 @@
 
 namespace Guava\FilamentKnowledgeBase\Actions\Forms\Components;
 
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Actions\Action;
 use Guava\FilamentKnowledgeBase\Contracts\Documentable;
 use Guava\FilamentKnowledgeBase\Facades\KnowledgeBase;
@@ -13,7 +14,7 @@ class HelpAction extends Action
     protected static function getContentView(Documentable $documentable): HtmlString
     {
         $html = $documentable->getSimpleHtml();
-        $articleClass = KnowledgeBase::plugin()->getArticleClass();
+        $articleClass = KnowledgeBase::panel()->getArticleClass();
 
         $classes = Arr::toCssClasses([
             'gu-kb-article-modal',
@@ -31,23 +32,23 @@ blade);
         return new HtmlString(\Str::replace($replacementStringId, $html, $parsed));
     }
 
-    public static function forDocumentable(Documentable | string $documentable, ?string $panelId = null): static
+    public static function forDocumentable(Documentable | string $documentable): static
     {
-        $documentable = KnowledgeBase::documentable($documentable, $panelId);
+        $documentable = KnowledgeBase::documentable($documentable);
 
         return static::make("help.{$documentable->getId()}")
             ->label($documentable->getTitle())
-            //            ->icon($documentable->getIcon())
+//            ->icon($documentable->getIcon())
             ->icon('heroicon-o-question-mark-circle')
             ->when(
-                KnowledgeBase::companion()->hasModalPreviews(),
+                Filament::getPlugin('guava::filament-knowledge-base')->hasModalPreviews(),
                 fn (HelpAction $action) => $action
                     ->modalContent(fn () => static::getContentView($documentable))
                     ->modalHeading($documentable->getTitle())
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel(__('filament-knowledge-base::translations.close'))
                     ->when(
-                        KnowledgeBase::companion()->hasSlideOverPreviews(),
+                        Filament::getPlugin('guava::filament-knowledge-base')->hasSlideOverPreviews(),
                         fn (HelpAction $action) => $action->slideOver()
                     ),
                 fn (HelpAction $action) => $action->url($documentable->getUrl())

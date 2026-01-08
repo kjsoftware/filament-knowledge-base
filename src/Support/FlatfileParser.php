@@ -118,6 +118,7 @@ class FlatfileParser
     protected function parseGroupFile(SplFileInfo $file, string $id, Fluent $data, bool $checkParents = false): array
     {
         $result = [
+            'content' => null,  // Groups have no content
             'data' => json_encode($this->getCustomData($data)),
         ];
 
@@ -142,9 +143,9 @@ class FlatfileParser
     protected function processDocumentationFile(SplFileInfo $file, string $id, Fluent $data, bool $checkParents = false): array
     {
         $result = [
+            'content' => $data->get('html'),
             'data' => json_encode([
                 ...$this->getCustomData($data),
-                'content' => $data->get('html'),
             ]),
         ];
 
@@ -166,6 +167,7 @@ class FlatfileParser
     protected function processLinkFile(SplFileInfo $file, string $id, Fluent $data): array
     {
         return [
+            'content' => null,  // Links have no content
             'data' => json_encode([
                 ...$this->getCustomData($data),
                 'url' => $data->get('front-matter.url'),
