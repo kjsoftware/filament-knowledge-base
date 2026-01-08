@@ -1,7 +1,7 @@
 {
     "devDependencies": {
         "conventional-changelog-conventionalcommits": "^7.0.2",
-        "esbuild": "^0.21.1",
+        "esbuild": "^0.25.0",
         "semantic-release": "^22.0.5"
     },
     "type": "module"
