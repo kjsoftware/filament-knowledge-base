@@ -2,7 +2,6 @@
 
 namespace Guava\FilamentKnowledgeBase\Markdown\Parsers;
 
-use Guava\FilamentKnowledgeBase\Facades\KnowledgeBase;
 use Guava\FilamentKnowledgeBase\Markdown\MarkdownRenderer;
 use League\CommonMark\Parser\Inline\InlineParserInterface;
 use League\CommonMark\Parser\Inline\InlineParserMatch;
@@ -31,21 +30,21 @@ class IncludeParser implements InlineParserInterface
         // Advance the cursor to the end of the match
         $cursor->advanceBy($inlineContext->getFullMatchLength());
 
-        // Grab the id from the match
+        // Grab the Twitter handle
         [$path] = $inlineContext->getSubMatches();
 
         $result = $this->renderer->convert(
             file_get_contents(
-                str(KnowledgeBase::plugin()->getDocsPath())
-                    ->rtrim(DIRECTORY_SEPARATOR)
+                str(base_path(config('filament-knowledge-base.docs-path')))
+                    ->rtrim('/')
                     ->append(
-                        DIRECTORY_SEPARATOR,
+                        '/',
                         \App::getLocale(),
-                        DIRECTORY_SEPARATOR,
+                        '/',
                         str($path)
-                            ->trim(DIRECTORY_SEPARATOR)
+                            ->trim('/')
                             ->replaceEnd('.md', '')
-                            ->replace('.', DIRECTORY_SEPARATOR)
+                            ->replace('.', '/')
                             ->append('.md')
                     ),
             )

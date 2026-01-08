@@ -3,16 +3,13 @@
 namespace Guava\FilamentKnowledgeBase\Actions;
 
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Guava\FilamentKnowledgeBase\Contracts\Documentable;
 use Guava\FilamentKnowledgeBase\Facades\KnowledgeBase;
-use Illuminate\Support\HtmlString;
 
 class HelpAction extends Action
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
+    protected function setUp(): void {}
 
     public function generic(): HelpAction
     {
@@ -24,29 +21,27 @@ class HelpAction extends Action
         ;
     }
 
-    public static function forDocumentable(Documentable | string $documentable, ?string $panelId = null): HelpAction
+    public static function forDocumentable(Documentable | string $documentable): HelpAction
     {
-        $documentable = KnowledgeBase::documentable($documentable, $panelId);
+        $documentable = KnowledgeBase::documentable($documentable);
+        
+        // Use companion plugin if current panel only has companion, not main plugin
+        $currentPanel = Filament::getCurrentPanel();
+        $companionPlugin = null;
+        
+        if ($currentPanel->hasPlugin('guava::filament-knowledge-base-companion')) {
+            $companionPlugin = KnowledgeBase::companion();
+        }
 
-        return static::make("help.{$documentable->getId()}")
+        return HelpAction::make("help.{$documentable->getId()}")
             ->label($documentable->getTitle())
             ->icon($documentable->getIcon())
             ->when(
-                KnowledgeBase::companion()->hasModalPreviews(),
+                $companionPlugin ? $companionPlugin->hasModalPreviews() : Filament::getPlugin('guava::filament-knowledge-base')->hasModalPreviews(),
                 fn (HelpAction $action) => $action
-                    ->modalHeading(function () use ($documentable) {
-                        return new HtmlString("<h3 class='text-lg font-medium'>{$documentable->getTitle()}</h3>");
-                    })
-                    ->modalContent(function () use ($documentable) {
-                        $content = data_get($documentable->getData(), 'content', '');
-                        $body = new HtmlString("<div class='prose dark:prose-invert'>{$content}</div>");
-
-                        return $body;
-                    })
-                    ->modalCancelActionLabel(__('filament-knowledge-base::translations.close'))
-                    ->modalSubmitAction(false)
+                    ->alpineClickHandler('$dispatch("open-modal", {id: "' . $documentable->getId() . '"})')
                     ->when(
-                        KnowledgeBase::companion()->hasSlideOverPreviews(),
+                        $companionPlugin ? $companionPlugin->hasSlideOverPreviews() : Filament::getPlugin('guava::filament-knowledge-base')->hasSlideOverPreviews(),
                         fn (HelpAction $action) => $action->slideOver()
                     ),
                 fn (HelpAction $action) => $action->url($documentable->getUrl())

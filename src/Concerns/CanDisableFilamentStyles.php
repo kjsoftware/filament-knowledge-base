@@ -8,16 +8,6 @@ trait CanDisableFilamentStyles
 
     protected bool $disableFilamentStyledBlockquotes = false;
 
-    public function disableFilamentStyles(bool $condition = true): static
-    {
-        $this
-            ->disableFilamentStyledTables($condition)
-            ->disableFilamentStyledBlockquotes($condition)
-        ;
-
-        return $this;
-    }
-
     public function disableFilamentStyledTables(bool $condition = true): static
     {
         $this->disableFilamentStyledTables = $condition;

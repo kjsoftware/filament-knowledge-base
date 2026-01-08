@@ -4,6 +4,7 @@ namespace Guava\FilamentKnowledgeBase\Livewire;
 
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
+use Filament\Facades\Filament;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Guava\FilamentKnowledgeBase\Contracts\Documentable;
@@ -18,15 +19,15 @@ class Modals extends Component implements HasActions, HasForms
 
     public ?Documentable $documentable = null;
 
-    protected bool $shouldOpenKnowledgeBasePanelInNewTab;
+    protected bool $shouldOpenDocumentationInNewTab;
 
     public function mount(): void
     {
-        $this->shouldOpenKnowledgeBasePanelInNewTab = KnowledgeBase::companion()->shouldOpenKnowledgeBasePanelInNewTab();
+        $this->shouldOpenDocumentationInNewTab = false; // Default to same tab
     }
 
     #[On('close-modal')]
-    public function onClose($id): void
+    public function onClose($id)
     {
         if ($id !== 'kb-custom-modal') {
             return;
@@ -38,7 +39,7 @@ $nextTick(() => {
 JS);
     }
 
-    public function showDocumentation(string $id): void
+    public function showDocumentation(string $id)
     {
         $this->documentable = KnowledgeBase::documentable($id);
 
@@ -49,7 +50,7 @@ $nextTick(() => {
 JS);
     }
 
-    public function resetDocumentation(): void
+    public function resetDocumentation()
     {
         $this->documentable = null;
     }

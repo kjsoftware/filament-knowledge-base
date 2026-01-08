@@ -34,6 +34,7 @@ class FlatfileNode extends Model implements Documentable
         'path' => 'string',
         'icon' => 'string',
         'title' => 'string',
+        'content' => 'text',
         'order' => 'integer',
         'active' => 'boolean',
         'data' => 'json',
@@ -41,14 +42,11 @@ class FlatfileNode extends Model implements Documentable
         'panel_id' => 'string',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'type' => NodeType::class,
-            'data' => 'array',
-            'active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'type' => NodeType::class,
+        'data' => 'array',
+        'active' => 'boolean',
+    ];
 
     public function getId(): string
     {
@@ -62,7 +60,7 @@ class FlatfileNode extends Model implements Documentable
 
     public function getContent(): string
     {
-        return $this->content;
+        return $this->content ?? '';
     }
 
     public function parent(): ?FlatfileNode
@@ -112,6 +110,34 @@ class FlatfileNode extends Model implements Documentable
     public function getIcon(): ?string
     {
         return $this->icon ?? $this->getDefaultIcon();
+    }
+
+    public function isRegistered(): bool
+    {
+        return true; // Flatfile nodes are always registered
+    }
+
+    public function getParent(): ?string
+    {
+        return $this->parent_id;
+    }
+
+    public function getGroup(): ?string
+    {
+        $parent = $this->parent();
+        if ($parent && $parent->getType() === NodeType::Group) {
+            return $parent->getId();
+        }
+        
+        // Check if parent has a group parent
+        if ($parent) {
+            $grandparent = $parent->parent();
+            if ($grandparent && $grandparent->getType() === NodeType::Group) {
+                return $grandparent->getId();
+            }
+        }
+        
+        return null;
     }
 
     public function getType(): NodeType

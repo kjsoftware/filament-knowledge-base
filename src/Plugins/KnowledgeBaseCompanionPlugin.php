@@ -12,7 +12,6 @@ use Guava\FilamentKnowledgeBase\Concerns\CanDisableModalLinks;
 use Guava\FilamentKnowledgeBase\Concerns\HasKnowledgeBasePanelButton;
 use Guava\FilamentKnowledgeBase\Concerns\HasModalPreviews;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentAttributeBag;
 
 class KnowledgeBaseCompanionPlugin implements Plugin
@@ -104,18 +103,8 @@ class KnowledgeBaseCompanionPlugin implements Plugin
                                     ->icon('heroicon-o-book-open'),
                             ],
                         ])
-                        //                        fn (): string => Blade::render('filament-panels::components.sidebar.item', [
-                        //                            'url' => '#',
-                        //                            'icon' => 'heroicon-o-user',
-                        //                            'slot' => new HtmlString('test'),
-                        //                        ]),
-                        //                        fn (): string => $this->getKnowledgeBasePanelButton()->toHtml(),
                     )
             )
-//            ->renderHook(
-//                PanelsRenderHook::BODY_START,
-//                fn () => '<style> .fi-sidebar:not(.fi-sidebar-open) .fi-btn-label { display: none; } .fi-sidebar:not(.fi-sidebar-open) .fi-btn-icon { margin-left: 0.25rem; } </style>'
-//            )
         ;
     }
 

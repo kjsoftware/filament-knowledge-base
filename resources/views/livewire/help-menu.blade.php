@@ -13,10 +13,10 @@
 @endphp
 
 <div @class([
-    'hidden' => empty($documentation),
+    'hidden' => ! $documentation,
 ])
 >
-    @if(!empty($documentation))
+    @if($documentation)
         @if($this->shouldShowAsMenu())
             {{$this->getMenuAction()}}
         @else

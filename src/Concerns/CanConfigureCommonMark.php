@@ -3,56 +3,41 @@
 namespace Guava\FilamentKnowledgeBase\Concerns;
 
 use Closure;
-use League\CommonMark\ConverterInterface;
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
 
 trait CanConfigureCommonMark
 {
-    protected ?Closure $configureCommonMarkEnvironmentUsing = null;
+    protected ?Closure $configureCommonMarkEnvironment = null;
 
-    protected ?Closure $configureCommonMarkOptionsUsing = null;
+    protected ?Closure $configureCommonMarkOptions = null;
 
-    protected ?Closure $configureCommonMarkConverterUsing = null;
-
-    public function configureCommonMarkEnvironmentUsing(Closure $using): static
+    public function configureCommonMarkEnvironment(Closure|EnvironmentBuilderInterface $callback): static|EnvironmentBuilderInterface
     {
-        $this->configureCommonMarkEnvironmentUsing = $using;
+        if ($callback instanceof EnvironmentBuilderInterface) {
+            if ($this->configureCommonMarkEnvironment) {
+                return ($this->configureCommonMarkEnvironment)($callback);
+            }
+
+            return $callback;
+        }
+
+        $this->configureCommonMarkEnvironment = $callback;
 
         return $this;
     }
 
-    public function configureCommonMarkEnvironment(EnvironmentBuilderInterface $environment): EnvironmentBuilderInterface
+    public function configureCommonMarkOptions(Closure|array $callback): static|array
     {
-        return $this->evaluate($this->configureCommonMarkEnvironmentUsing, [
-            'environment' => $environment,
-        ]) ?? $environment;
-    }
+        if (is_array($callback)) {
+            if ($this->configureCommonMarkOptions) {
+                return ($this->configureCommonMarkOptions)($callback);
+            }
 
-    public function configureCommonMarkOptionsUsing(Closure $using): static
-    {
-        $this->configureCommonMarkOptionsUsing = $using;
+            return $callback;
+        }
+
+        $this->configureCommonMarkOptions = $callback;
 
         return $this;
-    }
-
-    public function configureCommonMarkOptions(array $options): array
-    {
-        return $this->evaluate($this->configureCommonMarkOptionsUsing, [
-            'options' => $options,
-        ]) ?? $options;
-    }
-
-    public function configureCommonMarkConverterUsing(Closure $using): static
-    {
-        $this->configureCommonMarkConverterUsing = $using;
-
-        return $this;
-    }
-
-    public function configureCommonMarkConverter(ConverterInterface $converter): ConverterInterface
-    {
-        return $this->evaluate($this->configureCommonMarkConverterUsing, [
-            'converter' => $converter,
-        ]) ?? $converter;
     }
 }
